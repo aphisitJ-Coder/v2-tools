@@ -23,6 +23,8 @@
 }
 :root[data-theme="dark"] { --paper: #0E131D; --sheet: #161D2A; --ink: #E6EAF2; --muted: #9AA3B6; --line: #283246; --accent: #86B4F0; --accent-soft: #1B2940; --err: #FF8A84; --err-soft: #3A1D21; --ok: #7CCB8A; --ok-soft: #1A3022; --warn: #F5BC5C; --warn-soft: #382A15; --stage: #2A3346; color-scheme: dark; }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+#poster { -webkit-text-size-adjust: none; text-size-adjust: none; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 var(--f-body);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -67,6 +69,9 @@ button, input, textarea { font: inherit; }
 .btn.ghost:hover:not(:disabled) { border-color: var(--line); color: var(--ink); }
 .sample-note { background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); border-radius: 10px; padding: 10px 14px; font-size: .92rem; }
 .sample-note b { color: var(--accent); }
+.inapp { background: var(--warn-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); border-radius: 10px; padding: 10px 14px; font-size: .92rem; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.inapp b { color: var(--warn); }
+.inapp a { background: var(--warn); color: var(--sheet); border-radius: 8px; padding: 6px 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 
 .grid { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 16px; align-items: start; }
 .mtabs { display: none; }
@@ -293,6 +298,8 @@ button, input, textarea { font: inherit; }
     </div>
   </section>
 
+  <div class="inapp" id="inapp" role="alert" hidden><span data-t="inapp"><b>คุณเปิดหน้านี้ในแอป (LINE / Facebook)</b> ซึ่งมักบันทึกไฟล์ไม่ได้หรือได้ไฟล์เสีย ให้กด ⋯ แล้วเลือก "เปิดในเบราว์เซอร์" (Chrome หรือ Safari) ก่อนบันทึก หรือใช้คอมพิวเตอร์</span><a id="inappOpen" hidden>เปิดในเบราว์เซอร์</a></div>
+
   <div class="sample-note" id="sampleNote" hidden data-t="sampleNote"><b>ข้อมูลในโปสเตอร์ตอนนี้เป็นตัวอย่างสมมุติ</b> แก้ทุกช่องให้เป็นของโครงการคุณ หรือกด "ล้างเป็นฟอร์มว่าง" แล้วกรอกใหม่ (งานบันทึกในเครื่องนี้อัตโนมัติ)</div>
 
   <div class="grid">
@@ -306,7 +313,7 @@ button, input, textarea { font: inherit; }
   <footer class="foot-ui">
     <div data-t="tips">เคล็ดลับ: ใส่ **ข้อความ** เพื่อทำตัวหนา และ ==ตัวเลข== เพื่อเน้นสี · วางตารางจาก Excel ได้เลย · ถ้าข้อความยาวเกิน ระบบจะบอกว่าต้องตัดส่วนไหน และจะยังไม่ให้บันทึกจนกว่าจะพอดี</div>
     <ul>
-      <li data-t="tip1">"บันทึก PDF" ได้ไฟล์ 60×90 ซม. ความละเอียด 150 dpi เหมาะกับร้านพิมพ์ไวนิล</li>
+      <li data-t="tip1">"บันทึก PDF" ได้ไฟล์ 60×90 ซม. ความละเอียด 150 dpi (บนมือถือประมาณ 140 dpi) เหมาะกับร้านพิมพ์ไวนิล</li>
       <li data-t="tip2">"พิมพ์ (คมชัดที่สุด)" มีเฉพาะในไฟล์ออฟไลน์ เลือกเครื่องพิมพ์ Save as PDF / Microsoft Print to PDF แล้วจะได้ PDF แบบเวกเตอร์</li>
       <li data-t="tip3">งานที่กรอกจะบันทึกในเบราว์เซอร์นี้อัตโนมัติ กด "บันทึกงาน" เพื่อเก็บไฟล์ไว้เปิดต่อที่เครื่องอื่น</li>
     </ul>
@@ -384,7 +391,10 @@ const STR = {
   filePrefix: ['โปสเตอร์-', 'poster-'], fileProject: ['โครงการ', 'project'], filePng: ['-ภาพตัวอย่าง.png', '-preview.png'], fileWork: ['-งาน.json', '-work.json'],
   badgeSample: ['ตัวอย่าง {0}', 'sample {0}'], badgeEmpty: ['ยังว่าง', 'empty'], badgeSampleT: ['ยังมีข้อความตัวอย่าง {0} ช่อง', '{0} field(s) still hold sample text'],
   langSwap: ['เปลี่ยนโปสเตอร์เป็นภาษาไทยแล้ว', 'Poster switched to English'],
-  checker: ['ตรวจเล่ม ว.2 →', 'ว.2 Book Checker →']
+  checker: ['ตรวจเล่ม ว.2 →', 'ว.2 Book Checker →'],
+  blank: ['ภาพที่สร้างได้ว่างหรือไม่ครบ (มือถือเครื่องนี้วาดโปสเตอร์ไม่ทัน) — ลองกดใหม่อีกครั้ง หรือบันทึกจากคอมพิวเตอร์', 'The picture came out blank or incomplete (this phone could not draw the poster) — try again, or save from a computer'],
+  noBlob: ['เครื่องนี้สร้างไฟล์ขนาดนี้ไม่ได้ — ลองบันทึกจากคอมพิวเตอร์', 'This device cannot make a file this large — try saving from a computer'],
+  openExt: ['เปิดในเบราว์เซอร์', 'Open in browser']
 };
 const t = (k, ...a) => { const s = (STR[k] || [k, k])[ui === 'en' ? 1 : 0]; return s.replace(/\{(\d)\}/g, (_, i) => a[i] === undefined ? '' : a[i]); };
 const tl = (th, en) => ui === 'en' ? en : th;
@@ -572,6 +582,13 @@ function saveDraft() {
 
 /* ============================ poster DOM ============================ */
 const P = () => $('#poster');
+// Phones: iOS refuses canvases above about 16.7 MP, so the PDF is drawn at about 140 dpi there (150 dpi on computers).
+const UA = navigator.userAgent || '';
+const MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(UA) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(UA));
+const MAX_PX = 16e6;
+// In-app browsers (LINE, Facebook, Instagram, Android WebView) often save a broken file or none at all.
+const INAPP = /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|; wv\)/i.test(UA);
+const IS_LINE = /\bLine\//i.test(UA);
 function deco() {
   return '<svg class="deco" viewBox="0 0 600 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">'
     + '<defs><linearGradient id="hdrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--hdr1)"/><stop offset=".55" style="stop-color:var(--navy)"/><stop offset="1" style="stop-color:var(--navydeep)"/></linearGradient>'
@@ -1010,7 +1027,8 @@ const UI_EN = {
   sampleNote: '<b>The poster now shows a fictional sample.</b> Replace every field with your own project, or press "Clear form" and start fresh (your work is saved in this browser automatically).',
   pvcap: 'Scaled preview · the real file is 60×90 cm',
   tips: 'Tips: write **text** for bold and ==numbers== for colour · paste tables straight from Excel · if the text is too long, the tool tells you which part to shorten and will not save until it fits',
-  tip1: '"Save PDF" gives a 60×90 cm file at 150 dpi, suitable for vinyl print shops',
+  tip1: '"Save PDF" gives a 60×90 cm file at 150 dpi (about 140 dpi on phones), suitable for vinyl print shops',
+  inapp: '<b>You opened this page inside an app (LINE / Facebook).</b> Saving from in-app browsers often gives a broken file. Tap ⋯ and choose "Open in browser" (Chrome or Safari) first, or use a computer.',
   tip2: '"Print (sharpest)" is only in the offline file: choose Save as PDF / Microsoft Print to PDF to get a vector PDF',
   tip3: 'Your work is saved in this browser automatically; press "Save work" to keep a file you can open on another computer',
   mForm: 'Edit', mPv: 'View poster',
@@ -1026,6 +1044,7 @@ function applyUi() {
   const cl = $('#checkerLink');
   if (cl) { if (!cl.dataset.base) cl.dataset.base = cl.getAttribute('href'); cl.href = withLang(cl.dataset.base); cl.textContent = t('checker'); }
   const cb = $('#clearBtn'); if (cb && cb.dataset.ok !== '1') cb.textContent = t('clear');
+  const io = $('#inappOpen'); if (io) io.textContent = t('openExt');
 }
 function setUi(l) {
   if (!LANGS.includes(l) || l === ui) return;
@@ -1060,7 +1079,8 @@ async function posterCanvas(scale) {
   clone.querySelectorAll('.over').forEach(e => e.classList.remove('over'));
   const css = (await fontFaceCss()) + document.getElementById('poster-css').textContent;
   const xhtml = new XMLSerializer().serializeToString(clone);
-  const outW = Math.round(W * scale), outH = Math.round(H * scale);
+  let outW = Math.round(W * scale), outH = Math.round(H * scale);
+  if (MOBILE && outW * outH > MAX_PX) { const k = Math.sqrt(MAX_PX / (outW * outH)); outW = Math.floor(outW * k); outH = Math.floor(outH * k); }
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + outW + '" height="' + outH + '" viewBox="0 0 ' + W + ' ' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '"><div xmlns="http://www.w3.org/1999/xhtml" style="width:' + W + 'px;height:' + H + 'px"><style>' + css + '</style>' + xhtml + '</div></foreignObject></svg>';
   // a data: URL (not blob:) keeps the canvas exportable in Chromium
   const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -1068,14 +1088,32 @@ async function posterCanvas(scale) {
     const img = new Image();
     img.decoding = 'sync';
     await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('svg')); img.src = url; });
+    try { if (img.decode) await img.decode(); } catch (e) { /* drawn below anyway */ }
     await new Promise(r => setTimeout(r, 400));          // let the embedded fonts settle
     const c = document.createElement('canvas');
     c.width = outW; c.height = outH;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, outW, outH);
-    ctx.drawImage(img, 0, 0, outW, outH);
+    if (!ctx) throw new Error(t('noBlob'));
+    const paint = () => { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, outW, outH); ctx.drawImage(img, 0, 0, outW, outH); };
+    // iPhone (WebKit) can paint the first time before the fonts and pictures inside the SVG are ready: paint again
+    paint();
+    await new Promise(r => setTimeout(r, 350));
+    paint();
+    if (!looksDrawn(ctx, outW, outH)) throw new Error(t('blank'));
     return c;
   } finally { /* nothing to release */ }
+}
+// the header band and side bars are dark: a drawn poster has many non-white sample points
+function looksDrawn(ctx, w, h) {
+  let dark = 0;
+  try {
+    for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) {
+      const d = ctx.getImageData(Math.floor(w * i / 8), Math.floor(h * j / 8), 1, 1).data;
+      if (d[0] + d[1] + d[2] < 700) dark++;
+    }
+    const hd = ctx.getImageData(Math.floor(w * 0.5), Math.floor(h * 0.05), 1, 1).data;   // header band
+    return dark >= 4 && hd[0] + hd[1] + hd[2] < 600;
+  } catch (e) { return true; }   // cannot read pixels: do not block saving
 }
 function pdfFromJpeg(jpeg, pxW, pxH, ptW, ptH, title) {
   const enc = new TextEncoder(), chunks = [], offs = [];
@@ -1132,6 +1170,7 @@ async function exportPdf(btn) {
   try {
     const c = await posterCanvas(150 / 96);
     const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+    if (!blob || !blob.size) throw new Error(t('noBlob'));
     const jpeg = new Uint8Array(await blob.arrayBuffer());
     const pdf = pdfFromJpeg(jpeg, c.width, c.height, 600 / 25.4 * 72, 900 / 25.4 * 72, posterTitle());
     await saveFile(baseName() + '-60x90cm.pdf', pdf);
@@ -1144,6 +1183,7 @@ async function exportPng(btn) {
   try {
     const c = await posterCanvas(0.75);
     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    if (!blob || !blob.size) throw new Error(t('noBlob'));
     await saveFile(baseName() + t('filePng'), blob);
   } catch (e) { toast(t('pngFail', e.message || e)); }
   finally { btn.disabled = !canExport(); btn.textContent = label; }
@@ -1189,6 +1229,13 @@ async function boot() {
   const draft = loadDraft();
   state = draft || fresh();
   $('#printBtn').hidden = inFrame;
+  if (INAPP) {
+    $('#inapp').hidden = false;
+    if (IS_LINE) {   // LINE opens the external browser for links carrying openExternalBrowser=1
+      const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1');
+      const a = $('#inappOpen'); a.href = u.toString(); a.hidden = false;
+    }
+  }
   applyUi(); buildForm(); buildSwatches(); buildPosterLang();
   document.querySelectorAll('#uilang .seg').forEach(b => b.addEventListener('click', () => setUi(b.dataset.l)));
   // phones: one view at a time (edit / poster)

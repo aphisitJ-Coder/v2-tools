@@ -102,6 +102,9 @@ button { font: inherit; }
 .msg.sample { background: var(--accent-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
 .msg.sample b { color: var(--accent); }
 .busy { color: var(--muted); font-size: .95rem; }
+.inapp { background: var(--warn-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); border-radius: 10px; padding: 10px 14px; font-size: .92rem; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.inapp b { color: var(--warn); }
+.inapp a { background: var(--warn); color: var(--sheet); border-radius: 8px; padding: 6px 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 
 /* summary */
 .summary { background: var(--sheet); border-radius: 14px; box-shadow: var(--shadow); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
@@ -242,6 +245,7 @@ details.rule[open] > summary { border-bottom: 1px solid var(--line); }
     <input type="file" id="file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
   </section>
 
+  <div class="inapp" id="inapp" role="alert" hidden><span data-t="inapp"><b>คุณเปิดหน้านี้ในแอป (LINE / Facebook)</b> ซึ่งมักบันทึกไฟล์ PDF ไม่ได้หรือได้ไฟล์เสีย ให้กด ⋯ แล้วเลือก "เปิดในเบราว์เซอร์" (Chrome หรือ Safari) ก่อนบันทึก หรือใช้คอมพิวเตอร์</span><a id="inappOpen" hidden data-t="openExt">เปิดในเบราว์เซอร์</a></div>
   <div id="status" aria-live="polite"></div>
   <main id="report" hidden></main>
 
@@ -3653,7 +3657,8 @@ G.PdfReport = { make, buildPdf };
     r1: 'Front-matter page numbers follow the sample pages: the inner cover counts as ก (not printed) and the first contents page prints its letter',
     r2: 'Headings N.N.N may be bold or regular', r3: 'A program/field name that is not in the table is only "to check", because the advisor may set another name',
     r4: 'All text must be black, including links in the bibliography',
-    aLang: 'Page language', aDrop: 'Choose a .docx or .pdf file to check'
+    aLang: 'Page language', aDrop: 'Choose a .docx or .pdf file to check',
+    inapp: '<b>You opened this page inside an app (LINE / Facebook).</b> Saving the PDF from in-app browsers often gives a broken file. Tap ⋯ and choose "Open in browser" (Chrome or Safari) first, or use a computer.', openExt: 'Open in browser'
   };
   const withLang = u => en() ? u + (u.includes('?') ? '&' : '?') + 'lang=en' : u;
   function applyUi() {
@@ -3879,6 +3884,12 @@ G.PdfReport = { make, buildPdf };
   ['dragleave', 'drop'].forEach(ty => document.addEventListener(ty, e => { e.preventDefault(); if (ty === 'drop' || !e.relatedTarget) drop.classList.remove('over'); }));
   document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; readFile(f); });
 
+  // In-app browsers (LINE, Facebook, Instagram, Android WebView) often break downloads: say so, and give LINE its open-outside link
+  const UA = navigator.userAgent || '';
+  if (/\bLine\/|FBAN|FBAV|FB_IAB|Instagram|; wv\)/i.test(UA)) {
+    $('#inapp').hidden = false;
+    if (/\bLine\//i.test(UA)) { const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); const a = $('#inappOpen'); a.href = u.toString(); a.hidden = false; }
+  }
   applyUi();
   // open on the bundled fictional sample so the first view shows a real report
   const b64 = ($('#sample-b64').textContent || '').trim();
