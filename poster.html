@@ -1081,7 +1081,11 @@ async function posterCanvas(scale) {
   const xhtml = new XMLSerializer().serializeToString(clone);
   let outW = Math.round(W * scale), outH = Math.round(H * scale);
   if (MOBILE && outW * outH > MAX_PX) { const k = Math.sqrt(MAX_PX / (outW * outH)); outW = Math.floor(outW * k); outH = Math.floor(outH * k); }
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + outW + '" height="' + outH + '" viewBox="0 0 ' + W + ' ' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '"><div xmlns="http://www.w3.org/1999/xhtml" style="width:' + W + 'px;height:' + H + 'px"><style>' + css + '</style>' + xhtml + '</div></foreignObject></svg>';
+  // The SVG is exactly the canvas size and the poster is scaled by CSS inside it. iPhone (WebKit) ignores an SVG
+  // viewBox when it paints the HTML of a foreignObject, so a viewBox made the PDF poster small in a corner and the
+  // PNG cropped (teacher's screenshots, 2026-12-02).
+  const kx = outW / W, ky = outH / H;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + outW + '" height="' + outH + '"><foreignObject x="0" y="0" width="' + outW + '" height="' + outH + '"><div xmlns="http://www.w3.org/1999/xhtml" style="width:' + W + 'px;height:' + H + 'px;transform:scale(' + kx + ',' + ky + ');transform-origin:0 0"><style>' + css + '</style>' + xhtml + '</div></foreignObject></svg>';
   // a data: URL (not blob:) keeps the canvas exportable in Chromium
   const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   try {
